@@ -1,215 +1,68 @@
-window.ENTITIES = window.ENTITIES || {};
+/* StageLink - entities-C.js (membre C)
+   Entités : supervisors (encadrants) et evaluations
+   Dépend de : ENTITIES, déclaré dans common.js (membre A) */
 
 ENTITIES.supervisors = {
     key: 'supervisors',
     label: 'Encadrants',
-    singular: 'Encadrant',
-    columns: [
-        { key: 'name', label: 'Nom complet' },
-        { key: 'email', label: 'Email' },
-        { key: 'type', label: 'Type' },
-        { key: 'department', label: 'Département / Poste' },
-        {
-            key: 'status',
-            label: 'Disponibilité',
-            badge: {
-                'Disponible': 'badge-success',
-                'Complet': 'badge-warning',
-                'Indisponible': 'badge-danger'
-            }
-        }
-    ],
-    filters: [
-        {
-            key: 'type',
-            label: 'Type',
-            options: ['Académique', 'Professionnel']
-        },
-        {
-            key: 'status',
-            label: 'Disponibilité',
-            options: ['Disponible', 'Complet', 'Indisponible']
-        }
-    ],
     fields: [
-        { key: 'name', label: 'Nom complet', type: 'text', required: true, placeholder: 'Ex : Prof. Youssef Bennani' },
-        { key: 'email', label: 'Adresse email', type: 'email', required: true, placeholder: 'exemple@domaine.ma' },
-        { key: 'phone', label: 'Téléphone', type: 'text', required: true, placeholder: '06 12 34 56 78' },
-        {
-            key: 'type',
-            label: 'Type d\'encadrant',
-            type: 'select',
-            required: true,
-            options: ['Académique', 'Professionnel']
-        },
-        { key: 'department', label: 'Département / Poste', type: 'text', required: true, placeholder: 'Ex : Génie Informatique / Lead Dev' },
-        { key: 'organization', label: 'Établissement / Entreprise', type: 'text', required: true, placeholder: 'Ex : EMSI / Capgemini' },
-        {
-            key: 'status',
-            label: 'Disponibilité',
-            type: 'select',
-            required: true,
-            default: 'Disponible',
-            options: ['Disponible', 'Complet', 'Indisponible']
-        }
+        { name: 'nom',        label: 'Nom',            type: 'text',   rules: ['required', 'min:2'] },
+        { name: 'prenom',     label: 'Prénom',         type: 'text',   rules: ['required', 'min:2'] },
+        { name: 'email',      label: 'Email',          type: 'email',  rules: ['required', 'email'] },
+        { name: 'telephone',  label: 'Téléphone',      type: 'tel',    rules: ['required', 'phone'] },
+        { name: 'type',       label: 'Type',           type: 'select', rules: ['required'],
+          options: ['Académique', 'Professionnel'] },
+        { name: 'specialite', label: 'Spécialité',     type: 'text',   rules: ['required', 'min:3'] }
     ],
-    seedData: [
-        {
-            id: 'sup_1',
-            name: 'Prof. Karim Mansouri',
-            email: 'k.mansouri@emsi-edu.ma',
-            phone: '06 61 23 45 10',
-            type: 'Académique',
-            department: 'Génie Logiciel & Web',
-            organization: 'EMSI Casablanca',
-            status: 'Disponible'
-        },
-        {
-            id: 'sup_2',
-            name: 'Salma El Idrissi',
-            email: 'salma.elidrissi@techcorp.ma',
-            phone: '06 62 88 19 42',
-            type: 'Professionnel',
-            department: 'Tech Lead Fullstack',
-            organization: 'TechCorp Maroc',
-            status: 'Disponible'
-        },
-        {
-            id: 'sup_3',
-            name: 'Prof. Nadia Chraibi',
-            email: 'n.chraibi@emsi-edu.ma',
-            phone: '06 64 10 92 33',
-            type: 'Académique',
-            department: 'Réseaux & Sécurité',
-            organization: 'EMSI Casablanca',
-            status: 'Complet'
-        },
-        {
-            id: 'sup_4',
-            name: 'Mehdi Tazi',
-            email: 'm.tazi@dataflow.ma',
-            phone: '06 70 45 11 08',
-            type: 'Professionnel',
-            department: 'Data Architect',
-            organization: 'DataFlow Solutions',
-            status: 'Disponible'
-        },
-        {
-            id: 'sup_5',
-            name: 'Prof. Omar Berrada',
-            email: 'o.berrada@emsi-edu.ma',
-            phone: '06 61 99 04 71',
-            type: 'Académique',
-            department: 'Intelligence Artificielle',
-            organization: 'EMSI Casablanca',
-            status: 'Indisponible'
-        }
+    columns: ['nom', 'prenom', 'email', 'type', 'specialite'],
+    filters: ['type', 'specialite'],
+    searchable: ['nom', 'prenom', 'email'],
+    related: [
+        { entity: 'students', fk: 'supervisorId', display: 'nom', label: 'Étudiants encadrés' }
+    ],
+    permissions: { admin: ['c', 'r', 'u', 'd'], user: ['r'] },
+    seed: [
+        { id: 1, nom: 'Mansouri',   prenom: 'Karim',  email: 'k.mansouri@emsi-edu.ma',      telephone: '0661234510', type: 'Académique',    specialite: 'Génie logiciel et web' },
+        { id: 2, nom: 'El Idrissi', prenom: 'Salma',  email: 'salma.elidrissi@techcorp.ma', telephone: '0662881942', type: 'Professionnel', specialite: 'Développement fullstack' },
+        { id: 3, nom: 'Chraibi',    prenom: 'Nadia',  email: 'n.chraibi@emsi-edu.ma',       telephone: '0664109233', type: 'Académique',    specialite: 'Réseaux et sécurité' },
+        { id: 4, nom: 'Tazi',       prenom: 'Mehdi',  email: 'm.tazi@dataflow.ma',          telephone: '0670451108', type: 'Professionnel', specialite: 'Architecture de données' },
+        { id: 5, nom: 'Berrada',    prenom: 'Omar',   email: 'o.berrada@emsi-edu.ma',       telephone: '0661990471', type: 'Académique',    specialite: 'Intelligence artificielle' }
     ]
 };
 
 ENTITIES.evaluations = {
     key: 'evaluations',
     label: 'Évaluations',
-    singular: 'Évaluation',
-    columns: [
-        { key: 'studentName', label: 'Étudiant' },
-        { key: 'supervisorId', label: 'Encadrant', refEntity: 'supervisors', refLabel: 'name' },
-        {
-            key: 'grade',
-            label: 'Note (/20)',
-            format: (val) => `${Number(val).toFixed(1)} / 20`
-        },
-        { key: 'date', label: 'Date' },
-        {
-            key: 'status',
-            label: 'Statut',
-            badge: {
-                'Validée': 'badge-success',
-                'En attente': 'badge-warning',
-                'À revoir': 'badge-danger'
-            }
-        }
-    ],
-    filters: [
-        {
-            key: 'status',
-            label: 'Statut',
-            options: ['Validée', 'En attente', 'À revoir']
-        },
-        {
-            key: 'supervisorId',
-            label: 'Encadrant',
-            refEntity: 'supervisors',
-            refLabel: 'name'
-        }
-    ],
     fields: [
-        { key: 'studentName', label: 'Nom de l\'étudiant', type: 'text', required: true, placeholder: 'Ex : Sara Alami' },
-        {
-            key: 'supervisorId',
-            label: 'Encadrant évaluateur',
-            type: 'select',
-            required: true,
-            refEntity: 'supervisors',
-            refLabel: 'name'
-        },
-        { key: 'grade', label: 'Note sur 20', type: 'number', required: true, min: 0, max: 20, step: 0.5, placeholder: 'Ex : 16.5' },
-        { key: 'date', label: 'Date d\'évaluation', type: 'date', required: true },
-        {
-            key: 'status',
-            label: 'Statut',
-            type: 'select',
-            required: true,
-            default: 'Validée',
-            options: ['Validée', 'En attente', 'À revoir']
-        },
-        { key: 'comment', label: 'Appréciation / Remarques', type: 'textarea', required: false, placeholder: 'Observations sur le déroulement du stage...' }
+        { name: 'studentId',    label: 'Étudiant',      type: 'relation', rules: ['required'],
+          relation: { entity: 'students', display: 'nom' } },
+        { name: 'supervisorId', label: 'Encadrant',     type: 'relation', rules: ['required'],
+          relation: { entity: 'supervisors', display: 'nom' } },
+        { name: 'date',         label: 'Date',          type: 'date',     rules: ['required', 'date'] },
+        { name: 'note',         label: 'Note (/20)',    type: 'number',   rules: ['required', 'range:0,20'] },
+        { name: 'appreciation', label: 'Appréciation',  type: 'select',   rules: ['required'],
+          options: ['Excellent', 'Très bien', 'Bien', 'Passable', 'Insuffisant'] },
+        { name: 'remarques',    label: 'Remarques',     type: 'textarea', rules: [] }
     ],
-    seedData: [
-        {
-            id: 'eval_1',
-            studentName: 'Sara Alami',
-            supervisorId: 'sup_1',
-            grade: 17.5,
-            date: '2026-11-28',
-            status: 'Validée',
-            comment: 'Excellent travail d\'architecture front-end et bonne autonomie.'
-        },
-        {
-            id: 'eval_2',
-            studentName: 'Amine Benjelloun',
-            supervisorId: 'sup_2',
-            grade: 15.0,
-            date: '2026-12-01',
-            status: 'Validée',
-            comment: 'Bonne intégration dans l\'équipe technique, livrables respectés.'
-        },
-        {
-            id: 'eval_3',
-            studentName: 'Yasmine Kadiri',
-            supervisorId: 'sup_3',
-            grade: 13.5,
-            date: '2026-12-04',
-            status: 'En attente',
-            comment: 'Rapport intermédiaire reçu, en attente de la soutenance finale.'
-        },
-        {
-            id: 'eval_4',
-            studentName: 'Hamza Ouazzani',
-            supervisorId: 'sup_4',
-            grade: 9.5,
-            date: '2026-12-06',
-            status: 'À revoir',
-            comment: 'Cahier des charges partiellement couvert, compléments demandés.'
-        },
-        {
-            id: 'eval_5',
-            studentName: 'Kenza Lahlou',
-            supervisorId: 'sup_1',
-            grade: 18.0,
-            date: '2026-12-09',
-            status: 'Validée',
-            comment: 'Très bonne maîtrise technique et présentation claire.'
-        }
+    columns: ['studentId', 'supervisorId', 'date', 'note', 'appreciation'],
+    filters: ['appreciation', 'supervisorId'],
+    searchable: ['remarques'],
+    related: [],
+    permissions: { admin: ['c', 'r', 'u', 'd'], user: ['r'] },
+    // Les studentId (1 à 12) doivent exister dans les étudiants de A
+    seed: [
+        { id: 1,  studentId: 1,  supervisorId: 1, date: '2026-11-28', note: 17.5, appreciation: 'Excellent',   remarques: 'Excellent travail d’architecture front-end et bonne autonomie.' },
+        { id: 2,  studentId: 2,  supervisorId: 2, date: '2026-12-01', note: 15,   appreciation: 'Très bien',   remarques: 'Bonne intégration dans l’équipe technique, livrables respectés.' },
+        { id: 3,  studentId: 3,  supervisorId: 3, date: '2026-12-04', note: 13.5, appreciation: 'Bien',        remarques: 'Rapport intermédiaire reçu, soutenance finale à venir.' },
+        { id: 4,  studentId: 4,  supervisorId: 4, date: '2026-12-06', note: 9.5,  appreciation: 'Insuffisant', remarques: 'Cahier des charges partiellement couvert, compléments demandés.' },
+        { id: 5,  studentId: 5,  supervisorId: 1, date: '2026-12-09', note: 18,   appreciation: 'Excellent',   remarques: 'Très bonne maîtrise technique et présentation claire.' },
+        { id: 6,  studentId: 6,  supervisorId: 2, date: '2026-12-10', note: 14,   appreciation: 'Très bien',   remarques: 'Travail sérieux, bonne communication avec le tuteur.' },
+        { id: 7,  studentId: 7,  supervisorId: 3, date: '2026-12-11', note: 11,   appreciation: 'Passable',    remarques: 'Résultats corrects mais manque d’initiative.' },
+        { id: 8,  studentId: 8,  supervisorId: 5, date: '2026-12-12', note: 16.5, appreciation: 'Excellent',   remarques: 'Modèle de classification bien documenté.' },
+        { id: 9,  studentId: 9,  supervisorId: 4, date: '2026-12-13', note: 12.5, appreciation: 'Bien',        remarques: 'Bonne progression sur la partie données.' },
+        { id: 10, studentId: 10, supervisorId: 5, date: '2026-12-14', note: 15.5, appreciation: 'Très bien',   remarques: 'Présentation structurée et résultats probants.' },
+        { id: 11, studentId: 11, supervisorId: 1, date: '2026-12-15', note: 10,   appreciation: 'Passable',    remarques: 'Livrables fournis avec retard.' },
+        { id: 12, studentId: 12, supervisorId: 2, date: '2026-12-16', note: 13,   appreciation: 'Bien',        remarques: 'Autonomie satisfaisante sur le projet.' }
     ]
 };
+
