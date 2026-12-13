@@ -1,56 +1,53 @@
+/* ==========================================================
+   StageLink - dashboard.js  (membre C)
+   3 KPIs, activité récente, appel des fonctions de graphiques.
+   Dépend de : Auth, Storage (common.js), charts-a/b/c.js
+   ========================================================== */
+
 const Dashboard = {
     init() {
-        if (typeof Auth !== 'undefined' && typeof Auth.requireAuth === 'function') {
-            Auth.requireAuth();
-        }
-        if (typeof Storage !== 'undefined' && typeof Storage.seed === 'function') {
-            Storage.seed();
-        }
+        Auth.requireAuth();
+        Storage.seed();
 
         this.renderKPIs();
         this.renderRecentActivity();
         this.renderCharts();
     },
 
+    /* ---------- KPIs ---------- */
     renderKPIs() {
-        const getCount = (key) => {
-            if (typeof Storage !== 'undefined' && typeof Storage.getAll === 'function') {
-                return (Storage.getAll(key) || []).length;
-            }
-            return 0;
-        };
-
         const kpiMap = {
-            kpiStudents: getCount('students'),
-            kpiCompanies: getCount('companies'),
-            kpiOffers: getCount('offers')
+            kpiStudents: this.getAll('students').length,
+            kpiCompanies: this.getAll('companies').length,
+            kpiOffers: this.getAll('offers').length
         };
 
-        Object.entries(kpiMap).forEach(([id, value]) => {
+        Object.keys(kpiMap).forEach(id => {
             const el = document.getElementById(id);
-            if (el) {
-                el.textContent = value;
-            }
+            if (el) el.textContent = kpiMap[id];
         });
     },
 
+    /* ---------- Activité récente ---------- */
     renderRecentActivity() {
         const listEl = document.getElementById('recentActivity');
         if (!listEl) return;
 
+        // 1. Journal écrit par le moteur CRUD (ajouts, modifications, suppressions)
         let logs = [];
         try {
             logs = JSON.parse(localStorage.getItem('interntrack_activity') || '[]');
-        } catch (_) {
+        } catch (e) {
             logs = [];
         }
 
+        // 2. Sinon : derniers événements déduits des données
         if (!logs.length) {
             logs = this.buildFallbackActivity();
         }
 
         if (!logs.length) {
-            listEl.innerHTML = `<li><span>Aucune activité récente enregistrée.</span><span class="activity-date">—</span></li>`;
+            listEl.innerHTML = '<li><span>Aucune activité récente enregistrée.</span><span class="activity-date">—</span></li>';
             return;
         }
 
@@ -58,60 +55,74 @@ const Dashboard = {
             <li>
                 <span>${this.escapeHtml(item.text)}</span>
                 <span class="activity-date">${this.escapeHtml(item.date || '')}</span>
-            </li>
-        `).join('');
+            </li>`).join('');
     },
 
     buildFallbackActivity() {
+        const students = this.getAll('students');
+        const offers = this.getAll('offers');
         const items = [];
-        const safeGet = (key) => (typeof Storage !== 'undefined' && typeof Storage.getAll === 'function')
-            ? (Storage.getAll(key) || [])
-            : [];
 
-        const evaluations = safeGet('evaluations');
-        evaluations.slice(0, 2).forEach(ev => {
+        this.getAll('applications').forEach(a => {
+            const s = students.find(x => String(x.id) === String(a.studentId));
+            const o = offers.find(x => String(x.id) === String(a.offerId));
             items.push({
-                text: `Évaluation enregistrée : ${ev.studentName || 'Étudiant'} (${Number(ev.grade || 0).toFixed(1)}/20)`,
-                date: ev.date || 'Récent'
+                text: 'Nouvelle candidature : ' + (s ? [s.prenom, s.nom].filter(Boolean).join(' ') : 'étudiant') +
+                      ' → ' + (o ? o.titre : 'offre'),
+                date: a.date
             });
         });
 
-        const supervisors = safeGet('supervisors');
-        supervisors.slice(0, 2).forEach(sup => {
+        offers.forEach(o => {
+            items.push({ text: 'Offre publiée : ' + o.titre, date: o.datePublication });
+        });
+
+        this.getAll('evaluations').forEach(ev => {
+            const s = students.find(x => String(x.id) === String(ev.studentId));
             items.push({
-                text: `Encadrant actif : ${sup.name} (${sup.type || 'Encadrant'})`,
-                date: 'Initialisation'
+                text: 'Évaluation enregistrée : ' + (s ? [s.prenom, s.nom].filter(Boolean).join(' ') : 'étudiant') +
+                      ' (' + Number(ev.note).toFixed(1) + '/20)',
+                date: ev.date
             });
         });
 
-        const offers = safeGet('offers');
-        offers.slice(0, 2).forEach(off => {
-            items.push({
-                text: `Offre publiée : ${off.title || off.name || off.id}`,
-                date: off.date || 'Récent'
-            });
-        });
-
-        return items;
+        // Les plus récentes d'abord
+        items.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        return items.slice(0, 8).map(i => ({ text: i.text, date: this.formatDate(i.date) }));
     },
 
+    /* ---------- Graphiques ---------- */
     renderCharts() {
-        [
-            typeof ChartsA !== 'undefined' ? ChartsA : null,
-            typeof ChartsB !== 'undefined' ? ChartsB : null,
-            typeof ChartsC !== 'undefined' ? ChartsC : null
-        ].forEach(chartModule => {
-            if (!chartModule) return;
-            if (typeof chartModule.render === 'function') {
-                chartModule.render();
-            } else if (typeof chartModule.init === 'function') {
-                chartModule.init();
+        // Un graphique qui échoue ne doit pas empêcher les autres de s'afficher
+        const calls = [
+            typeof renderChartsA === 'function' ? renderChartsA : null,
+            typeof renderChartsB === 'function' ? renderChartsB : null,
+            typeof renderChartsC === 'function' ? renderChartsC : null
+        ];
+
+        calls.forEach(fn => {
+            if (!fn) return;
+            try {
+                fn();
+            } catch (e) {
+                console.error('Erreur dans un graphique :', e);
             }
         });
     },
 
+    /* ---------- Utilitaires ---------- */
+    getAll(key) {
+        return Storage.getAll(key) || [];
+    },
+
+    formatDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || '';
+        const p = iso.slice(0, 10).split('-');
+        return p[2] + '/' + p[1] + '/' + p[0];
+    },
+
     escapeHtml(str) {
-        return String(str)
+        return String(str === undefined || str === null ? '' : str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
