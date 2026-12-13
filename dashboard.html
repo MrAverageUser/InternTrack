@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StageLink - Tableau de bord</title>
+    <link rel="stylesheet" href="css_page_cnx.css">
+</head>
+<body>
+    <div class="app">
+
+        <aside id="sidebar">
+            <div class="brand">Stage<span>Link</span></div>
+            <nav>
+                <a href="#accueil" data-view="accueil">Tableau de bord</a>
+                <a href="#etudiants" data-view="etudiants">Étudiants</a>
+                <a href="#candidatures" data-view="candidatures">Candidatures</a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header id="navbar">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button type="button" id="burger" class="btn btn-sm" aria-label="Menu">☰</button>
+                    <span class="nav-title" id="page-title">Tableau de bord</span>
+                </div>
+                <div class="nav-user">
+                    <span class="nav-name" id="user-name"></span>
+                    <button type="button" id="logout-btn" class="btn btn-sm">Déconnexion</button>
+                </div>
+            </header>
+
+            <main class="content" id="content"></main>
+        </div>
+
+    </div>
+
+    <script src="common.js"></script>
+    <script src="crud-engine.js"></script>
+    <script src="Entities.A.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="charts-a.js"></script>
+    <script>
+        // Page réservée à l'administrateur
+        const user = Auth.requireLogin("admin");
+
+        const content = document.getElementById("content");
+        const pageTitle = document.getElementById("page-title");
+        const sidebar = document.getElementById("sidebar");
+
+        const TITLES = {
+            accueil: "Tableau de bord",
+            etudiants: "Étudiants",
+            candidatures: "Candidatures"
+        };
+
+        function kpi(label, value) {
+            return '<div class="card"><div class="kpi-label">' + label +
+                   '</div><div class="kpi-value">' + value + '</div></div>';
+        }
+
+        function showAccueil() {
+            const etudiants = Storage.getAll("etudiants").length;
+            const candidatures = Storage.getAll("candidatures").length;
+            const acceptees = Storage.getAll("candidatures").filter(function (c) {
+                return c.statut === "Acceptée";
+            }).length;
+            const moyenne = EntitiesA.moyenneNoteCv();
+
+            content.innerHTML =
+                '<div class="kpi-grid">' +
+                    kpi("Étudiants", etudiants) +
+                    kpi("Candidatures", candidatures) +
+                    kpi("Acceptées", acceptees) +
+                    kpi("Moyenne note CV", moyenne + " / 20") +
+                '</div>';
+
+            ChartsA.render(content);
+        }
+
+        function showView() {
+            const view = (location.hash || "#accueil").slice(1);
+            pageTitle.textContent = TITLES[view] || TITLES.accueil;
+            sidebar.classList.remove("open");
+
+            if (view === "etudiants") {
+                CrudEngine.render(EntitiesA.etudiants, content);
+            } else if (view === "candidatures") {
+                CrudEngine.render(EntitiesA.candidatures, content);
+            } else {
+                showAccueil();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (!user) return;
+
+            document.getElementById("user-name").textContent = user.firstname + " " + user.lastname;
+            document.getElementById("logout-btn").addEventListener("click", function () { Auth.logout(); });
+            document.getElementById("burger").addEventListener("click", function () {
+                sidebar.classList.toggle("open");
+            });
+
+            // Offres de démonstration (à retirer quand la page des offres existera)
+            if (!Storage.getAll("offres").length) {
+                ["Développeur web", "Assistant marketing", "Technicien réseau", "Assistant RH"].forEach(function (titre) {
+                    Storage.add("offres", { titre: titre });
+                });
+            }
+
+            window.addEventListener("hashchange", showView);
+            showView();
+        });
+    </script>
+</body>
+</html>
