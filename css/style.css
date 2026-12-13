@@ -398,3 +398,26 @@ td.actions{
 @media (prefers-reduced-motion: reduce) {
   #sidebar { transition: none; }
 }
+/* ---------- 8. Page de connexion ---------- */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.login-card {
+  width: 400px;
+  max-width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+}
+.login-brand { font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 16px; }
+.login-brand span { color: var(--accent); }
+.login-card h1 { font-size: 22px; margin-bottom: 6px; }
+.login-sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+.login-card .alert-error { margin: 0 0 14px; }
+.btn-full { width: 100%; }
+.login-hint { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
