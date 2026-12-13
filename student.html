@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StageLink - Espace étudiant</title>
+    <link rel="stylesheet" href="css_page_cnx.css">
+</head>
+<body>
+    <div class="app">
+        <div class="main">
+            <header id="navbar">
+                <span class="nav-title">Stage<span style="color:var(--accent-2)">Link</span> - Espace étudiant</span>
+                <div class="nav-user">
+                    <span class="nav-name" id="user-name"></span>
+                    <button type="button" id="logout-btn" class="btn btn-sm">Déconnexion</button>
+                </div>
+            </header>
+
+            <main class="content" id="content"></main>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script src="crud-engine.js"></script>
+    <script src="Entities.A.js"></script>
+    <script>
+        // Page réservée aux étudiants
+        const user = Auth.requireLogin("student");
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (!user) return;
+
+            document.getElementById("user-name").textContent = user.firstname + " " + user.lastname;
+            document.getElementById("logout-btn").addEventListener("click", function () { Auth.logout(); });
+
+            // Offres de démonstration (à retirer quand la page des offres existera)
+            if (!Storage.getAll("offres").length) {
+                ["Développeur web", "Assistant marketing", "Technicien réseau", "Assistant RH"].forEach(function (titre) {
+                    Storage.add("offres", { titre: titre });
+                });
+            }
+
+            // Provisoire : l'étudiant peut créer une candidature (droit "c" seulement)
+            CrudEngine.render(EntitiesA.candidatures, document.getElementById("content"));
+        });
+    </script>
+</body>
+</html>
