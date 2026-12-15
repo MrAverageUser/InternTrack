@@ -1,67 +1,99 @@
+/* ==========================================================
+   StageLink - login.js  (index.html)
+   Accueil + connexion + inscription, dans un seul fichier.
+   Dépend de : common.js (Auth). À charger APRÈS common.js.
+   ========================================================== */
 
-const welcomeSection = document.getElementById("welcome-section");
-const loginSection = document.getElementById("login-section");
-const registerSection = document.getElementById("register-section");
-
-const loginForm = document.getElementById("login-form");
-const registerForm = document.getElementById("register-form");
-
-const userRole = document.getElementById("user-role");
-
-const studentFields = document.getElementById("student-fields");
-const adminFields = document.getElementById("admin-fields");
-
-const studentYear = document.getElementById("student-year");
-const studyBranch = document.getElementById("study-branch");
-const adminCode = document.getElementById("admin-code");
-
-const emailError = document.getElementById("email-error");
-const passwordError = document.getElementById("password-error");
-const loginError = document.getElementById("login-error");
-
-const ADMIN_ACCESS_CODE = "SL-ADMIN-2026";
-
-// Les comptes sont conservés dans le navigateur (localStorage)
-let accounts = [];
-try {
-    accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
-} catch (e) {
-    accounts = [];
+// Déjà connecté : on va directement au tableau de bord
+if (Auth.getUser()) {
+    window.location.href = "dashboard.html";
 }
 
-function saveAccounts() {
-    try {
-        localStorage.setItem("accounts", JSON.stringify(accounts));
-    } catch (e) {
-        // stockage indisponible : les comptes restent en mémoire
-    }
+const ADMIN_ACCESS_CODE = "SL-ADMIN-2026";   // lisible dans le navigateur (limite connue, sans backend)
+
+const sections = {
+    "welcome-section": document.getElementById("welcome-section"),
+    "login-section": document.getElementById("login-section"),
+    "register-section": document.getElementById("register-section")
+};
+
+/* ---------- Navigation entre accueil, connexion et inscription ---------- */
+function showSection(id) {
+    Object.keys(sections).forEach(function (key) {
+        sections[key].hidden = key !== id;
+    });
+    window.scrollTo(0, 0);
 }
 
-function showSection(section) {
-    welcomeSection.hidden = true;
-    loginSection.hidden = true;
-    registerSection.hidden = true;
-
-    section.hidden = false;
-}
-
-// Navigation entre les pages : un seul écouteur pour tous les boutons [data-goto]
 document.addEventListener("click", function (event) {
     const button = event.target.closest("[data-goto]");
-    if (!button) return;
-
-    const target = document.getElementById(button.dataset.goto);
-    if (target) {
-        showSection(target);
-        window.scrollTo(0, 0);
+    if (button && sections[button.dataset.goto]) {
+        showSection(button.dataset.goto);
     }
 });
 
-function updateRoleFields() {
-    const role = userRole.value;
+/* ---------- Connexion ---------- */
+const loginForm = document.getElementById("login-form");
+const loginEmail = document.getElementById("login-email");
+const loginPassword = document.getElementById("login-password");
+const loginEmailError = document.getElementById("email-error");
+const loginPasswordError = document.getElementById("password-error");
+const loginError = document.getElementById("login-error");
 
-    const isStudent = role === "student";
-    const isAdmin = role === "admin";
+loginForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    loginEmailError.textContent = "";
+    loginPasswordError.textContent = "";
+    loginError.textContent = "";
+    loginError.hidden = true;
+
+    const email = loginEmail.value.trim();
+    const password = loginPassword.value;
+
+    if (!email) {
+        loginEmailError.textContent = "Veuillez saisir votre adresse e-mail.";
+        loginEmail.focus();
+        return;
+    }
+    if (!password) {
+        loginPasswordError.textContent = "Veuillez saisir votre mot de passe.";
+        loginPassword.focus();
+        return;
+    }
+
+    // Auth.login cherche dans les 2 comptes du sujet puis dans les comptes inscrits
+    if (Auth.login(email, password)) {
+        window.location.href = "dashboard.html";
+    } else {
+        loginError.textContent = "Adresse e-mail ou mot de passe incorrect.";
+        loginError.hidden = false;
+    }
+});
+
+/* ---------- Inscription ---------- */
+const registerForm = document.getElementById("register-form");
+const userRole = document.getElementById("user-role");
+const studentFields = document.getElementById("student-fields");
+const adminFields = document.getElementById("admin-fields");
+const studentYear = document.getElementById("student-year");
+const studyBranch = document.getElementById("study-branch");
+const adminCode = document.getElementById("admin-code");
+const registerEmailError = document.getElementById("register-email-error");
+const registerPasswordError = document.getElementById("register-password-error");
+const registerError = document.getElementById("register-error");
+
+function saveAccounts(list) {
+    try {
+        localStorage.setItem(Auth.ACCOUNTS_KEY, JSON.stringify(list));
+    } catch (e) {
+        // stockage indisponible
+    }
+}
+
+function updateRoleFields() {
+    const isStudent = userRole.value === "student";
+    const isAdmin = userRole.value === "admin";
 
     studentFields.hidden = !isStudent;
     studentYear.disabled = !isStudent;
@@ -70,75 +102,82 @@ function updateRoleFields() {
     adminFields.hidden = !isAdmin;
     adminCode.disabled = !isAdmin;
 
-    emailError.textContent = "";
+    registerEmailError.textContent = "";
 }
 
 userRole.addEventListener("change", updateRoleFields);
 
+function registerFail(message, field) {
+    registerError.textContent = message;
+    registerError.hidden = false;
+    if (field) field.focus();
+}
+
 registerForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    emailError.textContent = "";
-    passwordError.textContent = "";
+    registerEmailError.textContent = "";
+    registerPasswordError.textContent = "";
+    registerError.textContent = "";
+    registerError.hidden = true;
 
     const role = userRole.value;
-
     const lastname = document.getElementById("register-lastname").value.trim();
     const firstname = document.getElementById("register-firstname").value.trim();
     const phone = document.getElementById("register-phone").value.trim();
-
     const emailInput = document.getElementById("register-email");
     const email = emailInput.value.trim().toLowerCase();
-
     const password = document.getElementById("register-password").value;
-    const confirmPassword = document.getElementById("confirm-password").value;
+    const confirmInput = document.getElementById("confirm-password");
 
     if (role !== "student" && role !== "admin") {
-        alert("Veuillez choisir votre profil.");
-        userRole.focus();
+        return registerFail("Veuillez choisir votre profil.", userRole);
+    }
+    if (!lastname || !firstname || !phone) {
+        return registerFail("Veuillez remplir le nom, le prénom et le téléphone.");
+    }
+    if (role === "student" && (!studentYear.value || !studyBranch.value.trim())) {
+        return registerFail("Veuillez indiquer votre année d'étude et votre filière.");
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        registerEmailError.textContent = "Adresse e-mail invalide.";
+        emailInput.focus();
         return;
     }
-
     if (role === "student" && !email.includes("-etu")) {
-        emailError.textContent = "Veuillez ressaisir votre adresse e-mail. Elle doit contenir -etu.";
+        registerEmailError.textContent = "Veuillez ressaisir votre adresse e-mail. Elle doit contenir -etu.";
         emailInput.focus();
         return;
     }
-
     if (role === "admin" && !email.includes("@admin")) {
-        emailError.textContent = "Veuillez ressaisir votre adresse e-mail. Elle doit contenir @admin.";
+        registerEmailError.textContent = "Veuillez ressaisir votre adresse e-mail. Elle doit contenir @admin.";
         emailInput.focus();
         return;
     }
-
     if (role === "admin" && adminCode.value !== ADMIN_ACCESS_CODE) {
-        alert("Le code d'autorisation est incorrect.");
-        adminCode.focus();
-        return;
+        return registerFail("Le code d'autorisation est incorrect.", adminCode);
     }
-
     if (password.length < 6) {
-        passwordError.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+        registerPasswordError.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+        return;
+    }
+    if (password !== confirmInput.value) {
+        registerPasswordError.textContent = "Les deux mots de passe ne correspondent pas.";
+        confirmInput.focus();
         return;
     }
 
-    if (password !== confirmPassword) {
-        passwordError.textContent = "Les deux mots de passe ne correspondent pas.";
-        document.getElementById("confirm-password").focus();
-        return;
-    }
-
-    const existingAccount = accounts.find(function (account) {
-        return account.email === email;
-    });
-
-    if (existingAccount) {
-        emailError.textContent = "Cette adresse e-mail possède déjà un compte.";
+    // Adresse déjà utilisée : par un compte inscrit ou par un des 2 comptes du sujet
+    const accounts = Auth.getStoredAccounts();
+    const alreadyUsed = accounts.some(function (a) { return a.email === email; })
+        || USERS.some(function (u) { return u.email === email; });
+    if (alreadyUsed) {
+        registerEmailError.textContent = "Cette adresse e-mail possède déjà un compte.";
         emailInput.focus();
         return;
     }
 
-    const newAccount = {
+    accounts.push({
         role: role,
         lastname: lastname,
         firstname: firstname,
@@ -147,42 +186,17 @@ registerForm.addEventListener("submit", function (event) {
         password: password,
         year: role === "student" ? studentYear.value : null,
         branch: role === "student" ? studyBranch.value.trim() : null
-    };
-
-    accounts.push(newAccount);
-    saveAccounts();
+    });
+    saveAccounts(accounts);
 
     alert("Votre compte a été créé avec succès ! Vous pouvez maintenant vous connecter.");
 
     registerForm.reset();
     updateRoleFields();
-
-    showSection(loginSection);
-
-    document.getElementById("login-email").value = email;
-    document.getElementById("login-password").value = "";
-});
-
-loginForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    loginError.textContent = "";
-
-    const email = document.getElementById("login-email").value.trim().toLowerCase();
-    const password = document.getElementById("login-password").value;
-
-    const account = accounts.find(function (user) {
-        return user.email === email && user.password === password;
-    });
-
-    if (!account) {
-        loginError.textContent = "Adresse e-mail ou mot de passe incorrect.";
-        return;
-    }
-
-    // On mémorise l'utilisateur connecté puis on l'envoie vers sa page
-    Auth.login(account);
-    window.location.href = account.role === "admin" ? PAGE_ADMIN : PAGE_STUDENT;
+    showSection("login-section");
+    loginEmail.value = email;
+    loginPassword.value = "";
+    loginPassword.focus();
 });
 
 // État initial cohérent des champs selon le rôle
