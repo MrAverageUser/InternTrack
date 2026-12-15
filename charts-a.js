@@ -1,72 +1,87 @@
-
+/* ==========================================================
+   StageLink - charts-a.js  (membre A)
+   Deux graphiques du tableau de bord :
+     1. Candidatures par statut   (barres)   -> canvas #chartApplications
+     2. Étudiants par filière     (anneau)   -> canvas #chartStudents
+   Les canvas sont déjà dans dashboard.html.
+   Dépend de : Chart.js, common.js (Storage, ENTITIES), entities-A.js
+   Appelé par dashboard.js via renderChartsA().
+   ========================================================== */
 
 const ChartsA = {
-    
+
     // Couleurs alignées sur la charte du site (style.css)
-    COLORS: {
-        'Cherche':    '#F59E0B',
-        'En stage':   '#245B78',
-        'Terminé':    '#20B8A8',
+    STATUS_COLORS: {
         'En attente': '#F59E0B',
-        'Entretien':  '#245B78',
         'Acceptée':   '#20B8A8',
         'Refusée':    '#B91C1C'
     },
+    PALETTE: ['#245B78', '#20B8A8', '#F59E0B', '#142B4A', '#7C9CB5', '#B91C1C', '#8B5CF6'],
 
     // Graphiques déjà créés (pour les détruire avant de les redessiner)
     charts: {},
 
+    /* ---------- Données ---------- */
+    // Compte les lignes d'une entité par valeur d'un champ.
+    // "ordre" fixe l'ordre des libellés ; les valeurs inattendues sont ajoutées à la fin.
+    compter(entityKey, field, ordre) {
+        const items = Storage.getAll(entityKey) || [];
+        const labels = (ordre || []).slice();
+        items.forEach(function (item) {
+            const v = item[field];
+            if (v !== undefined && v !== null && v !== '' && labels.indexOf(v) === -1) labels.push(v);
+        });
+        const values = labels.map(function (l) {
+            return items.filter(function (i) { return i[field] === l; }).length;
+        });
+        return { labels: labels, values: values };
+    },
+
+    // Options d'un champ lues dans la config de l'entité (ex. les filières)
+    optionsDuChamp(entityKey, fieldName) {
+        const config = (typeof ENTITIES !== 'undefined') ? ENTITIES[entityKey] : null;
+        const field = config ? config.fields.find(function (f) { return f.name === fieldName; }) : null;
+        return field && Array.isArray(field.options) ? field.options : [];
+    },
+
+    candidaturesParStatut() {
+        return this.compter('applications', 'statut', this.optionsDuChamp('applications', 'statut'));
+    },
+
+    etudiantsParFiliere() {
+        return this.compter('students', 'filiere', this.optionsDuChamp('students', 'filiere'));
+    },
+
     /* ---------- Point d'entrée ---------- */
-    // Ajoute les deux cartes dans le conteneur puis dessine les graphiques
-    render(container) {
-        container.insertAdjacentHTML('beforeend', `
-            <div class="chart-grid">
-                <div class="card">
-                    <h2>Étudiants par statut</h2>
-                    <div class="chart-box" id="chartBoxEtudiants"><canvas id="chartEtudiants"></canvas></div>
-                </div>
-                <div class="card">
-                    <h2>Candidatures par statut</h2>
-                    <div class="chart-box" id="chartBoxCandidatures"><canvas id="chartCandidatures"></canvas></div>
-                </div>
-            </div>`);
-
-        this.drawEtudiants();
-        this.drawCandidatures();
-    },
-
-    /* ---------- Graphique 1 : étudiants par statut (anneau) ---------- */
-    drawEtudiants() {
-        const data = EntitiesA.etudiantsParStatut();
-        this.draw('chartEtudiants', 'chartBoxEtudiants', 'doughnut', data, 'Étudiants');
-    },
-
-    /* ---------- Graphique 2 : candidatures par statut (barres) ---------- */
-    drawCandidatures() {
-        const data = EntitiesA.candidaturesParStatut();
-        this.draw('chartCandidatures', 'chartBoxCandidatures', 'bar', data, 'Candidatures');
-    },
-
-    /* ---------- Redessine les deux graphiques (après une modification) ---------- */
+    // Dessine (ou redessine) les deux graphiques dans les canvas du dashboard
     refresh() {
-        if (document.getElementById('chartEtudiants')) this.drawEtudiants();
-        if (document.getElementById('chartCandidatures')) this.drawCandidatures();
+        const apps = this.candidaturesParStatut();
+        this.draw('chartApplications', 'bar', apps,
+            apps.labels.map(l => this.STATUS_COLORS[l] || '#4A6078'), 'Candidatures');
+
+        const students = this.etudiantsParFiliere();
+        this.draw('chartStudents', 'doughnut', students,
+            students.labels.map((l, i) => this.PALETTE[i % this.PALETTE.length]), 'Étudiants');
+    },
+
+    render() {
+        this.refresh();
     },
 
     /* ---------- Dessin générique ---------- */
-    draw(canvasId, boxId, type, data, datasetLabel) {
+    draw(canvasId, type, data, colors, datasetLabel) {
         const canvas = document.getElementById(canvasId);
-        const box = document.getElementById(boxId);
-        if (!canvas || !box) return;
+        if (!canvas) return;
+        const box = canvas.parentElement;   // le bloc .chart-box du dashboard
 
-        // Chart.js non chargé (pas de connexion, mauvais ordre des scripts…)
+        // Chart.js non chargé (pas de connexion, mauvais ordre des scripts...)
         if (typeof Chart === 'undefined') {
-            box.innerHTML = '<div class="empty">Graphique indisponible : Chart.js n\'est pas chargé.</div>';
+            box.innerHTML = '<div class="empty">Graphique indisponible : Chart.js n’est pas chargé.</div>';
             return;
         }
 
         // Aucune donnée à afficher
-        const total = data.values.reduce((sum, v) => sum + v, 0);
+        const total = data.values.reduce(function (sum, v) { return sum + v; }, 0);
         if (total === 0) {
             box.innerHTML = '<div class="empty">Aucune donnée à afficher.</div>';
             return;
@@ -78,7 +93,6 @@ const ChartsA = {
             delete this.charts[canvasId];
         }
 
-        const colors = data.labels.map(label => this.COLORS[label] || '#4A6078');
         const isBar = type === 'bar';
 
         this.charts[canvasId] = new Chart(canvas, {
@@ -101,9 +115,15 @@ const ChartsA = {
                     legend: { display: !isBar, position: 'bottom' }
                 },
                 scales: isBar ? {
-                    y: { beginAtZero: true, ticks: { precision: 0 } }   // nombres entiers
+                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#DCE5EC' } },
+                    x: { grid: { display: false } }
                 } : {}
             }
         });
     }
 };
+
+// Fonction appelée par dashboard.js, comme renderChartsB() et renderChartsC()
+function renderChartsA() {
+    ChartsA.refresh();
+}
