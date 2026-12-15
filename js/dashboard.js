@@ -36,7 +36,7 @@ const Dashboard = {
         // 1. Journal écrit par le moteur CRUD (ajouts, modifications, suppressions)
         let logs = [];
         try {
-            logs = JSON.parse(localStorage.getItem('interntrack_activity') || '[]');
+            logs = JSON.parse(localStorage.getItem('StageLink_activity') || '[]');
         } catch (e) {
             logs = [];
         }
