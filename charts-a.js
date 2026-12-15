@@ -1,7 +1,7 @@
 
 
 const ChartsA = {
-
+    
     // Couleurs alignées sur la charte du site (style.css)
     COLORS: {
         'Cherche':    '#F59E0B',
