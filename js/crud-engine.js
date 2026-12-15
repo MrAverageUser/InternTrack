@@ -1,12 +1,3 @@
-/* ==========================================================
-   StageLink - crud-engine.js  (membre C)
-   Construit tout l'écran CRUD à partir d'une config d'entité
-   (format du README : columns/filters = listes de noms,
-    fields = { name, label, type, rules, options, relation }).
-   Dépend de : Auth, Storage (common.js), classes CSS de style.css
-   Usage : CrudEngine.render(config, containerEl)
-   ========================================================== */
-
 const CrudEngine = {
     state: {},
 
@@ -517,7 +508,7 @@ const CrudEngine = {
     /* ---------- Journal d'activité (lu par dashboard.js) ---------- */
     logActivity(message) {
         try {
-            const storageKey = 'StageLink_activity';
+            const storageKey = 'interntrack_activity';
             const logs = JSON.parse(localStorage.getItem(storageKey) || '[]');
             logs.unshift({
                 text: message,
