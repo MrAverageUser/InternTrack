@@ -1,142 +1,83 @@
+/* StageLink - entities-A.js (membre A)
+   Entités : students (étudiants) et applications (candidatures)
+   Dépend de : ENTITIES, déclaré dans common.js (membre A) */
 
-const EntitiesA = {
-
-    /* ---------- Valeurs autorisées (doivent correspondre EXACTEMENT
-       aux clés de CrudEngine.BADGES pour avoir les bonnes couleurs) ---------- */
-    NIVEAUX: ['1ère année', '2ème année', '3ème année', '4ème année', '5ème année'],
-    STATUTS_ETUDIANT: ['Cherche', 'En stage', 'Terminé'],
-    STATUTS_CANDIDATURE: ['En attente', 'Entretien', 'Acceptée', 'Refusée'],
-
-    /* ---------- Entité 1 : Étudiants ---------- */
-    etudiants: {
-        key: 'etudiants',
-        label: 'Étudiants',
-        columns: ['nom', 'prenom', 'email', 'niveau', 'filiere', 'statut'],
-        filters: ['niveau', 'filiere', 'statut'],
-        fields: [
-            { name: 'nom',       label: 'Nom',       type: 'text',  rules: ['required', 'min:2'] },
-            { name: 'prenom',    label: 'Prénom',    type: 'text',  rules: ['required', 'min:2'] },
-            { name: 'email',     label: 'E-mail',    type: 'email', rules: ['required', 'email'] },
-            { name: 'telephone', label: 'Téléphone', type: 'tel',   rules: ['required', 'phone'] },
-            { name: 'niveau',    label: 'Niveau',    type: 'select', rules: ['required'],
-              options: ['1ère année', '2ème année', '3ème année', '4ème année', '5ème année'] },
-            { name: 'filiere',   label: 'Filière',   type: 'text',  rules: ['required', 'min:2'] },
-            { name: 'statut',    label: 'Statut',    type: 'select', rules: ['required'],
-              options: ['Cherche', 'En stage', 'Terminé'] }
-        ],
-        // Affiché dans la fenêtre « Détails » d'un étudiant
-        related: [
-            { entity: 'candidatures', fk: 'etudiant', display: 'date', label: 'Candidatures' }
-        ]
-    },
-
-    /* ---------- Entité 2 : Candidatures ---------- */
-    candidatures: {
-        key: 'candidatures',
-        label: 'Candidatures',
-        columns: ['etudiant', 'offreId', 'date', 'statut', 'noteCv'],
-        filters: ['statut', 'offreId'],
-        fields: [
-            { name: 'etudiant', label: 'Étudiant', type: 'relation', rules: ['required'],
-              relation: { entity: 'etudiants', display: 'nom' } },
-            { name: 'offreId',  label: 'Offre',    type: 'relation', rules: ['required'],
-              relation: { entity: 'offres', display: 'titre' } },
-            { name: 'date',     label: 'Date de candidature', type: 'date', rules: ['required', 'date'] },
-            { name: 'statut',   label: 'Statut',   type: 'select', rules: ['required'],
-              options: ['En attente', 'Entretien', 'Acceptée', 'Refusée'] },
-            { name: 'noteCv',   label: 'Note du CV (sur 20)', type: 'number', rules: ['required', 'range:0,20'] }
-        ]
-    },
-
-    /* ---------- Données de démonstration ---------- */
-    SEED_ETUDIANTS: [
-        { nom: 'Alaoui',  prenom: 'Sara',    email: 'sara.alaoui-etu@stagelink.ma',  telephone: '0612345678', niveau: '3ème année', filiere: 'Informatique',      statut: 'Cherche' },
-        { nom: 'Benani',  prenom: 'Youssef', email: 'youssef.benani-etu@stagelink.ma', telephone: '0623456789', niveau: '4ème année', filiere: 'Génie civil',       statut: 'En stage' },
-        { nom: 'Chraibi', prenom: 'Imane',   email: 'imane.chraibi-etu@stagelink.ma', telephone: '0634567890', niveau: '2ème année', filiere: 'Gestion',           statut: 'Cherche' },
-        { nom: 'Drissi',  prenom: 'Omar',    email: 'omar.drissi-etu@stagelink.ma',   telephone: '0645678901', niveau: '5ème année', filiere: 'Informatique',      statut: 'Terminé' },
-        { nom: 'El Fassi', prenom: 'Lina',   email: 'lina.elfassi-etu@stagelink.ma',  telephone: '0656789012', niveau: '3ème année', filiere: 'Marketing',         statut: 'En stage' },
-        { nom: 'Haddad',  prenom: 'Karim',   email: 'karim.haddad-etu@stagelink.ma',  telephone: '0667890123', niveau: '1ère année', filiere: 'Électronique',      statut: 'Cherche' }
+ENTITIES.students = {
+    key: 'students',
+    label: 'Étudiants',
+    fields: [
+        { name: 'nom',          label: 'Nom',        type: 'text',   rules: ['required', 'min:2'] },
+        { name: 'prenom',       label: 'Prénom',     type: 'text',   rules: ['required', 'min:2'] },
+        { name: 'email',        label: 'E-mail',     type: 'email',  rules: ['required', 'email'] },
+        { name: 'telephone',    label: 'Téléphone',  type: 'tel',    rules: ['required', 'phone'] },
+        { name: 'filiere',      label: 'Filière',    type: 'select', rules: ['required'],
+          options: ['Informatique', 'Génie civil', 'Gestion', 'Marketing', 'Électronique'] },
+        { name: 'niveau',       label: 'Niveau',     type: 'select', rules: ['required'],
+          options: ['1ère année', '2ème année', '3ème année', '4ème année', '5ème année'] },
+        { name: 'ville',        label: 'Ville',      type: 'select', rules: ['required'],
+          options: ['Casablanca', 'Rabat', 'Tanger', 'Marrakech', 'Fès', 'Agadir'] },
+        { name: 'supervisorId', label: 'Encadrant',  type: 'relation', rules: [],
+          relation: { entity: 'supervisors', display: 'nom' } }
     ],
-
-    // etudiant = id de l'étudiant (1 à 6), offreId = id d'une offre (1 à 4)
-    SEED_CANDIDATURES: [
-        { etudiant: 1, offreId: 1, date: '2026-11-03', statut: 'Entretien',  noteCv: 16 },
-        { etudiant: 1, offreId: 2, date: '2026-11-10', statut: 'En attente', noteCv: 14 },
-        { etudiant: 2, offreId: 3, date: '2026-10-21', statut: 'Acceptée',   noteCv: 17 },
-        { etudiant: 3, offreId: 4, date: '2026-11-18', statut: 'En attente', noteCv: 12 },
-        { etudiant: 4, offreId: 1, date: '2026-09-30', statut: 'Acceptée',   noteCv: 18 },
-        { etudiant: 5, offreId: 2, date: '2026-10-05', statut: 'Refusée',    noteCv: 9 },
-        { etudiant: 6, offreId: 3, date: '2026-12-01', statut: 'En attente', noteCv: 13 },
-        { etudiant: 3, offreId: 1, date: '2026-12-04', statut: 'Refusée',    noteCv: 10 }
+    columns: ['nom', 'prenom', 'email', 'filiere', 'niveau', 'ville'],
+    filters: ['filiere', 'niveau'],
+    searchable: ['nom', 'prenom', 'email'],
+    related: [
+        { entity: 'applications', fk: 'studentId', display: 'date', label: 'Candidatures de cet étudiant' }
     ],
-
-    /* Charge les données de démo seulement si les tableaux sont vides.
-       Storage.add attribue les ids 1, 2, 3… dans l'ordre : les liens
-       etudiant -> id restent donc cohérents. */
-    init() {
-        // Couleurs des badges pour les statuts propres à nos entités
-        if (typeof CrudEngine !== 'undefined') {
-            Object.assign(CrudEngine.BADGES, {
-                'Cherche': 'badge-warning',
-                'En stage': 'badge-info',
-                'Terminé': 'badge-success',
-                'Entretien': 'badge-info'
-            });
-        }
-
-        if (!(Storage.getAll('etudiants') || []).length) {
-            this.SEED_ETUDIANTS.forEach(e => Storage.add('etudiants', Object.assign({}, e)));
-        }
-        if (!(Storage.getAll('candidatures') || []).length) {
-            this.SEED_CANDIDATURES.forEach(c => Storage.add('candidatures', Object.assign({}, c)));
-        }
-    },
-
-    /* ---------- Opérations utiles ---------- */
-    getEtudiant(id) {
-        return (Storage.getAll('etudiants') || []).find(e => String(e.id) === String(id));
-    },
-
-    nomComplet(id) {
-        const e = this.getEtudiant(id);
-        return e ? e.prenom + ' ' + e.nom : '—';
-    },
-
-    candidaturesDe(etudiantId) {
-        return (Storage.getAll('candidatures') || []).filter(c => String(c.etudiant) === String(etudiantId));
-    },
-
-    // Supprime un étudiant ET ses candidatures (évite les candidatures orphelines)
-    supprimerEtudiant(id) {
-        this.candidaturesDe(id).forEach(c => Storage.remove('candidatures', c.id));
-        Storage.remove('etudiants', id);
-    },
-
-    /* ---------- Statistiques (pour charts-a.js) ---------- */
-    // Retourne { labels: [...], values: [...] }
-    compter(entityKey, field, ordre) {
-        const items = Storage.getAll(entityKey) || [];
-        const labels = ordre.slice();
-        const values = labels.map(l => items.filter(i => i[field] === l).length);
-        return { labels: labels, values: values };
-    },
-
-    etudiantsParStatut() {
-        return this.compter('etudiants', 'statut', this.STATUTS_ETUDIANT);
-    },
-
-    candidaturesParStatut() {
-        return this.compter('candidatures', 'statut', this.STATUTS_CANDIDATURE);
-    },
-
-    // Moyenne des notes de CV (0 s'il n'y a aucune candidature)
-    moyenneNoteCv() {
-        const items = Storage.getAll('candidatures') || [];
-        if (!items.length) return 0;
-        const somme = items.reduce((s, c) => s + (Number(c.noteCv) || 0), 0);
-        return Math.round((somme / items.length) * 10) / 10;
-    }
+    permissions: { admin: ['c', 'r', 'u', 'd'], user: ['r'] },
+    seed: [
+        { id: 1,  nom: 'Alaoui',   prenom: 'Sara',    email: 'sara.alaoui@stagelink.ma',    telephone: '0623456701', filiere: 'Informatique', niveau: '3ème année', ville: 'Casablanca', supervisorId: 1 },
+        { id: 2,  nom: 'Benani',   prenom: 'Youssef', email: 'youssef.benani@stagelink.ma', telephone: '0623456702', filiere: 'Génie civil',  niveau: '4ème année', ville: 'Rabat',      supervisorId: 3 },
+        { id: 3,  nom: 'Chraibi',  prenom: 'Imane',   email: 'imane.chraibi@stagelink.ma',  telephone: '0623456703', filiere: 'Gestion',      niveau: '2ème année', ville: 'Casablanca', supervisorId: 2 },
+        { id: 4,  nom: 'Drissi',   prenom: 'Omar',    email: 'omar.drissi@stagelink.ma',    telephone: '0623456704', filiere: 'Informatique', niveau: '5ème année', ville: 'Tanger',     supervisorId: 4 },
+        { id: 5,  nom: 'El Fassi', prenom: 'Lina',    email: 'lina.elfassi@stagelink.ma',   telephone: '0623456705', filiere: 'Marketing',    niveau: '3ème année', ville: 'Fès',        supervisorId: 2 },
+        { id: 6,  nom: 'Haddad',   prenom: 'Karim',   email: 'karim.haddad@stagelink.ma',   telephone: '0623456706', filiere: 'Électronique', niveau: '1ère année', ville: 'Marrakech',  supervisorId: 3 },
+        { id: 7,  nom: 'Amrani',   prenom: 'Salma',   email: 'salma.amrani@stagelink.ma',   telephone: '0623456707', filiere: 'Informatique', niveau: '4ème année', ville: 'Casablanca', supervisorId: 5 },
+        { id: 8,  nom: 'Berrada',  prenom: 'Mehdi',   email: 'mehdi.berrada@stagelink.ma',  telephone: '0623456708', filiere: 'Informatique', niveau: '5ème année', ville: 'Rabat',      supervisorId: 5 },
+        { id: 9,  nom: 'Tahiri',   prenom: 'Nour',    email: 'nour.tahiri@stagelink.ma',    telephone: '0623456709', filiere: 'Gestion',      niveau: '3ème année', ville: 'Agadir',     supervisorId: 4 },
+        { id: 10, nom: 'Zniber',   prenom: 'Adam',    email: 'adam.zniber@stagelink.ma',    telephone: '0623456710', filiere: 'Électronique', niveau: '4ème année', ville: 'Casablanca', supervisorId: 1 },
+        { id: 11, nom: 'Lahlou',   prenom: 'Ghita',   email: 'ghita.lahlou@stagelink.ma',   telephone: '0623456711', filiere: 'Marketing',    niveau: '2ème année', ville: 'Tanger',     supervisorId: 2 },
+        { id: 12, nom: 'Ouali',    prenom: 'Reda',    email: 'reda.ouali@stagelink.ma',     telephone: '0623456712', filiere: 'Génie civil',  niveau: '3ème année', ville: 'Fès',        supervisorId: 3 }
+    ]
 };
 
-// Les données de démo sont chargées dès que la page est prête
-document.addEventListener('DOMContentLoaded', () => EntitiesA.init());
+ENTITIES.applications = {
+    key: 'applications',
+    label: 'Candidatures',
+    fields: [
+        { name: 'studentId',        label: 'Étudiant',             type: 'relation', rules: ['required'],
+          relation: { entity: 'students', display: 'nom' } },
+        { name: 'offerId',          label: 'Offre',                type: 'relation', rules: ['required'],
+          relation: { entity: 'offers', display: 'titre' } },
+        { name: 'date',             label: 'Date de candidature',  type: 'date',     rules: ['required', 'date'] },
+        { name: 'lettreMotivation', label: 'Lettre de motivation', type: 'textarea', rules: ['required', 'min:20'] },
+        { name: 'noteCv',           label: 'Note du CV (/20)',     type: 'number',   rules: ['required', 'range:0,20'] },
+        { name: 'statut',           label: 'Statut',               type: 'select',   rules: ['required'],
+          options: ['En attente', 'Acceptée', 'Refusée'] }
+    ],
+    columns: ['studentId', 'offerId', 'date', 'statut', 'noteCv'],
+    filters: ['statut', 'offerId'],
+    searchable: ['lettreMotivation'],
+    related: [],
+    permissions: { admin: ['c', 'r', 'u', 'd'], user: ['r'] },
+    // studentId : 1 à 12 (étudiants ci-dessus), offerId : 1 à 24 (offres de entities-B.js)
+    seed: [
+        { id: 1,  studentId: 1,  offerId: 22, date: '2026-12-03', lettreMotivation: 'Passionnée par le développement web, je souhaite rejoindre votre équipe pour mon projet de fin d’études.', noteCv: 16, statut: 'En attente' },
+        { id: 2,  studentId: 1,  offerId: 2,  date: '2026-11-10', lettreMotivation: 'Mon parcours en Java et Spring correspond au profil recherché pour ce stage.',                            noteCv: 14, statut: 'Refusée' },
+        { id: 3,  studentId: 2,  offerId: 14, date: '2026-11-12', lettreMotivation: 'Je souhaite appliquer mes compétences en modélisation à des projets de suivi de consommation.',            noteCv: 17, statut: 'Acceptée' },
+        { id: 4,  studentId: 3,  offerId: 6,  date: '2026-11-18', lettreMotivation: 'Étudiante en gestion, je suis intéressée par l’analyse des risques dans le secteur bancaire.',          noteCv: 12, statut: 'En attente' },
+        { id: 5,  studentId: 4,  offerId: 3,  date: '2026-09-30', lettreMotivation: 'Mon goût pour l’analyse de données et mon expérience en Python me motivent pour ce poste.',             noteCv: 18, statut: 'Acceptée' },
+        { id: 6,  studentId: 5,  offerId: 19, date: '2026-11-20', lettreMotivation: 'Je souhaite contribuer à la communication d’une application de santé mobile.',                            noteCv: 9,  statut: 'Refusée' },
+        { id: 7,  studentId: 6,  offerId: 11, date: '2026-10-28', lettreMotivation: 'Étudiant en électronique, je souhaite découvrir le travail sur les infrastructures réseau.',             noteCv: 13, statut: 'Refusée' },
+        { id: 8,  studentId: 7,  offerId: 23, date: '2026-12-04', lettreMotivation: 'Mon projet de fin d’études en data engineering correspond parfaitement à cette offre.',                  noteCv: 17, statut: 'En attente' },
+        { id: 9,  studentId: 8,  offerId: 12, date: '2026-11-05', lettreMotivation: 'La cybersécurité est mon domaine de prédilection, et ce stage est l’occasion de le pratiquer.',          noteCv: 15, statut: 'Acceptée' },
+        { id: 10, studentId: 9,  offerId: 17, date: '2026-11-14', lettreMotivation: 'Je souhaite mettre mes compétences en gestion au service de l’optimisation logistique.',                  noteCv: 11, statut: 'En attente' },
+        { id: 11, studentId: 10, offerId: 13, date: '2026-11-06', lettreMotivation: 'Mes connaissances en électronique embarquée me permettront de contribuer au monitoring IoT.',             noteCv: 16, statut: 'Acceptée' },
+        { id: 12, studentId: 11, offerId: 20, date: '2026-11-22', lettreMotivation: 'Je suis motivée par la promotion d’une plateforme d’apprentissage en ligne.',                             noteCv: 12, statut: 'En attente' },
+        { id: 13, studentId: 12, offerId: 16, date: '2026-11-11', lettreMotivation: 'Étudiant en génie civil, je souhaite m’initier à l’optimisation de tournées de transport.',              noteCv: 10, statut: 'Refusée' },
+        { id: 14, studentId: 4,  offerId: 8,  date: '2026-10-20', lettreMotivation: 'Ma formation en informatique me prépare à une mission d’audit des systèmes d’information.',             noteCv: 15, statut: 'Acceptée' },
+        { id: 15, studentId: 7,  offerId: 10, date: '2026-11-02', lettreMotivation: 'Les réseaux 5G sont au cœur de mon projet professionnel et de mes études.',                              noteCv: 14, statut: 'Refusée' },
+        { id: 16, studentId: 8,  offerId: 24, date: '2026-12-06', lettreMotivation: 'Je souhaite me spécialiser dans l’assurance qualité logicielle grâce à ce stage.',                         noteCv: 13, statut: 'En attente' }
+    ]
+};
