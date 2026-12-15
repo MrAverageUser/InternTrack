@@ -517,7 +517,7 @@ const CrudEngine = {
     /* ---------- Journal d'activité (lu par dashboard.js) ---------- */
     logActivity(message) {
         try {
-            const storageKey = 'interntrack_activity';
+            const storageKey = 'StageLink_activity';
             const logs = JSON.parse(localStorage.getItem(storageKey) || '[]');
             logs.unshift({
                 text: message,
