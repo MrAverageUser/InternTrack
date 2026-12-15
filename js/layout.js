@@ -16,10 +16,10 @@ const Layout={
             const cls=key===activeKey?'active' : '';
             links.push(`<a href="entity.html?e=${key}" class="${cls}">${config.label}</a>`);
         });
-        document.getElementById('sidebar').innerHTML=`<div class="brand">InternTrack</div><nav>${links.join('')}</nav>`;
+        document.getElementById('sidebar').innerHTML=`<div class="brand">StageLink</div><nav>${links.join('')}</nav>`;
     },
     renderNavbar(activeKey, user){
-        const title = activeKey ==='dashboard' ? 'Tableau de bord' : (ENTITIES[activeKey] ? ENTITIES[activeKey].label : 'InternTrack');
+        const title = activeKey ==='dashboard' ? 'Tableau de bord' : (ENTITIES[activeKey] ? ENTITIES[activeKey].label : 'StageLink');
         const roleLabel = user.role === 'admin' ? 'Responsable' : 'Etudiant';
         document.getElementById('navbar').innerHTML=`
          <div style="display:flex;align-items:center;gap:12px;">
