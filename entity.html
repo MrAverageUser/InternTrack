@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StageLink - Gestion</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app">
+        <aside id="sidebar"></aside>
+        <div class="main">
+            <header id="navbar"></header>
+            <main class="content">
+                <div id="crud"></div>
+            </main>
+        </div>
+    </div>
+    <script src="js/common.js"></script>
+    <script src="js/entities-A.js"></script>
+    <script src="js/entities-B.js"></script>
+    <script src="js/entities-C.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/crud-engine.js"></script>
+    <script>
+        const key = new URLSearchParams(location.search).get('e');
+        const config = ENTITIES[key];
+        Auth.requireAuth();
+        Storage.seed();
+        Layout.init(config ? key : 'dashboard');
+        const crud=document.getElementById('crud');
+        if(!config){
+            crud.innerHTML='<p class="empty">Entite introuvable. Choisissez une rubrique dans le menu.</p>';
+        }else if(!Auth.can(key, 'r')){
+            crud.innerHTML='<p class="empty">Vous n\'avez pas acces à cette rubrique .</p>';
+        }else{
+            CrudEngine.render(config, crud);
+        }
+    </script>
+</body>
+</html>
