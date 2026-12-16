@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StageLink - Espace étudiant</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css_page_cnx.css">
+</head>
+<body>
+    <div class="app">
+
+        <aside id="sidebar">
+            <div class="brand">StageLink</div>
+            <nav>
+                <a href="#offres" data-view="offres">Offres de stage</a>
+                <a href="#candidatures" data-view="candidatures">Mes candidatures</a>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <header id="navbar">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button type="button" id="burger" class="btn btn-sm" aria-label="Menu">☰</button>
+                    <span class="nav-title" id="page-title">Offres de stage</span>
+                </div>
+                <div class="nav-user">
+                    <span class="nav-name" id="user-name"></span>
+                    <button type="button" id="logout-btn" class="btn btn-sm">Déconnexion</button>
+                </div>
+            </header>
+
+            <!-- Zone de diagnostic : affiche les erreurs de chargement au lieu d'une page vide -->
+            <div id="diagnostic" style="padding:16px 24px 0;"></div>
+
+            <main class="content" id="content"></main>
+        </div>
+
+    </div>
+
+    <script>
+        // Diagnostic : à garder en premier. Montre les fichiers introuvables et les erreurs JavaScript.
+        function showDiagnostic(message) {
+            var box = document.getElementById('diagnostic');
+            var line = document.createElement('div');
+            line.className = 'alert-error';
+            line.setAttribute('role', 'alert');
+            line.style.marginBottom = '8px';
+            line.textContent = message;
+            box.appendChild(line);
+        }
+        window.addEventListener('error', function (e) {
+            if (e.target && e.target.tagName === 'SCRIPT') return;   // les essais de chemins sont gérés plus bas
+            if (e.message) {
+                showDiagnostic('Erreur JavaScript : ' + e.message + ' (' + String(e.filename || '').split('/').pop() + ', ligne ' + e.lineno + ')');
+            }
+        });
+    </script>
+
+    <script>
+        // Chargement dans l'ordre. Chaque fichier est cherché à côté de cette page, puis dans js/.
+        (function () {
+            var STEPS = [
+                { name: 'common.js',      paths: ['common.js', 'js/common.js', 'common2.js', 'js/common2.js'], required: true },
+                { name: 'entities-A.js',  paths: ['entities-A.js', 'js/entities-A.js'],                         required: true },
+                { name: 'entities-B.js',  paths: ['js/entities-B.js', 'entities-B.js'],                         required: false },
+                { name: 'entities-C.js',  paths: ['js/entities-C.js', 'entities-C.js'],                         required: false },
+                { name: 'crud-engine.js', paths: ['crud-engine.js', 'js/crud-engine.js'],                       required: false },
+                { name: 'student.js',     paths: ['student.js', 'js/student.js'],                               required: true }
+            ];
+            var missingRequired = [];
+            var missingOptional = [];
+
+            function loadFirst(step, done) {
+                var i = 0;
+                (function next() {
+                    if (i >= step.paths.length) {
+                        (step.required ? missingRequired : missingOptional).push(step.name);
+                        done();
+                        return;
+                    }
+                    var script = document.createElement('script');
+                    script.src = step.paths[i++];
+                    script.onload = done;
+                    script.onerror = function () {
+                        script.parentNode.removeChild(script);
+                        next();
+                    };
+                    document.head.appendChild(script);
+                })();
+            }
+
+            function start() {
+                if (missingRequired.length) {
+                    showDiagnostic('Fichier(s) introuvable(s) : ' + missingRequired.join(', ') +
+                        '. Placez-les dans le même dossier que student.html ou dans le dossier js/.');
+                    return;
+                }
+                if (missingOptional.length) {
+                    showDiagnostic('Fichier(s) non trouvé(s) : ' + missingOptional.join(', ') +
+                        '. Les offres de stage peuvent être indisponibles.');
+                }
+                if (typeof Auth.requireRole !== 'function') {
+                    showDiagnostic('common.js n\'est pas à jour : il doit contenir Auth.requireRole.');
+                    return;
+                }
+
+                Auth.requireRole('user');   // non connecté -> index.html ; administrateur -> dashboard.html
+                Storage.seed();
+                StudentSpace.init();
+            }
+
+            var index = 0;
+            (function run() {
+                if (index >= STEPS.length) { start(); return; }
+                loadFirst(STEPS[index++], run);
+            })();
+        })();
+    </script>
+</body>
+</html>

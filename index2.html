@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StageLink – Connexion</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="login-page">
+
+        <!-- ========== 1. Accueil ========== -->
+        <section id="welcome-section" class="login-card">
+            <div class="login-brand">Stage<span>Link</span></div>
+            <h1>Bienvenue dans StageLink</h1>
+            <p class="login-sub">Votre espace de gestion des stages. Connectez-vous ou créez votre compte.</p>
+
+            <div class="button-group">
+                <button type="button" data-goto="login-section" class="btn btn-primary">Se connecter</button>
+                <button type="button" data-goto="register-section" class="btn btn-secondary">S'inscrire</button>
+            </div>
+        </section>
+
+        <!-- ========== 2. Connexion ========== -->
+        <section id="login-section" class="login-card" hidden>
+            <div class="login-brand">Stage<span>Link</span></div>
+            <h1>Connexion</h1>
+            <p class="login-sub">Connectez-vous à votre espace de gestion des stages.</p>
+
+            <form id="login-form" novalidate>
+                <div class="form-field" id="field-email">
+                    <label for="login-email">Adresse e-mail</label>
+                    <input type="email" id="login-email" placeholder="Entrez votre e-mail" autocomplete="username">
+                    <span class="field-error" id="email-error"></span>
+                </div>
+
+                <div class="form-field" id="field-password">
+                    <label for="login-password">Mot de passe</label>
+                    <input type="password" id="login-password" placeholder="Entrez votre mot de passe" autocomplete="current-password">
+                    <span class="field-error" id="password-error"></span>
+                </div>
+
+                <p id="login-error" class="alert-error" role="alert" hidden></p>
+
+                <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+            </form>
+
+            <p class="login-hint">Comptes de test : admin@app.com / admin123 · user@app.com / user123</p>
+
+            <p class="switch-text">
+                Vous n'avez pas de compte ?
+                <button type="button" data-goto="register-section" class="text-button">S'inscrire</button>
+            </p>
+            <button type="button" data-goto="welcome-section" class="back-button">Retour à l'accueil</button>
+        </section>
+
+        <!-- ========== 3. Inscription ========== -->
+        <section id="register-section" class="login-card" hidden>
+            <div class="login-brand">Stage<span>Link</span></div>
+            <h1>Créer un compte</h1>
+            <p class="login-sub">Rejoignez StageLink.</p>
+
+            <form id="register-form" novalidate>
+
+                <div class="form-field">
+                    <label for="user-role">Vous êtes :</label>
+                    <select id="user-role">
+                        <option value="">Choisir votre profil</option>
+                        <option value="admin">Administrateur</option>
+                        <option value="student">Étudiant</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="register-lastname">Nom</label>
+                    <input type="text" id="register-lastname" placeholder="Votre nom">
+                </div>
+
+                <div class="form-field">
+                    <label for="register-firstname">Prénom</label>
+                    <input type="text" id="register-firstname" placeholder="Votre prénom">
+                </div>
+
+                <div class="form-field">
+                    <label for="register-phone">Téléphone</label>
+                    <input type="tel" id="register-phone" placeholder="Votre numéro de téléphone">
+                </div>
+
+                <div id="student-fields" hidden>
+                    <div class="form-field">
+                        <label for="student-year">Année d'étude</label>
+                        <select id="student-year" disabled>
+                            <option value="">Choisir votre année</option>
+                            <option value="1ère année">1ère année</option>
+                            <option value="2ème année">2ème année</option>
+                            <option value="3ème année">3ème année</option>
+                            <option value="4ème année">4ème année</option>
+                            <option value="5ème année">5ème année</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="study-branch">Filière</label>
+                        <input type="text" id="study-branch" placeholder="Votre filière" disabled>
+                    </div>
+                </div>
+
+                <div id="admin-fields" hidden>
+                    <div class="form-field">
+                        <label for="admin-code">Code d'autorisation Admin</label>
+                        <input type="password" id="admin-code" placeholder="Entrez le code d'autorisation" disabled>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="register-email">Adresse e-mail</label>
+                    <input type="email" id="register-email" placeholder="Entrez votre e-mail">
+                    <span class="field-error" id="register-email-error"></span>
+                </div>
+
+                <div class="form-field">
+                    <label for="register-password">Mot de passe</label>
+                    <input type="password" id="register-password" placeholder="Créer un mot de passe" autocomplete="new-password">
+                </div>
+
+                <div class="form-field">
+                    <label for="confirm-password">Confirmer le mot de passe</label>
+                    <input type="password" id="confirm-password" placeholder="Confirmer votre mot de passe" autocomplete="new-password">
+                    <span class="field-error" id="register-password-error"></span>
+                </div>
+
+                <p id="register-error" class="alert-error" role="alert" hidden></p>
+
+                <button type="submit" class="btn btn-primary btn-full">Créer mon compte</button>
+            </form>
+
+            <p class="switch-text">
+                Vous avez déjà un compte ?
+                <button type="button" data-goto="login-section" class="text-button">Se connecter</button>
+            </p>
+        </section>
+
+    </main>
+
+    <script src="js/common.js"></script>
+    <script src="js/login.js"></script>
+</body>
+
+</html>
