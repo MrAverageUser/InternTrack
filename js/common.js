@@ -73,8 +73,19 @@ const Auth = {
     },
 
     // En haut de chaque page protégée : redirige vers la connexion si personne n'est connecté
-    requireAuth() {
-        if (!this.getUser()) window.location.href = PAGE_LOGIN;
+       homePage(user) {
+        return user && user.role === 'admin' ? 'dashboard.html' : 'student.html';
+    },
+
+    requireAuth(role) {
+        const user = this.getUser();
+        if (!user) {
+            window.location.href = PAGE_LOGIN;
+            return;
+        }
+        if (role && user.role !== role) {
+            window.location.href = this.homePage(user);
+        }
     },
 
     // Page d'accueil selon le rôle : l'administrateur va au tableau de bord, l'étudiant à son espace
@@ -163,7 +174,7 @@ const Storage = {
     // Remet les données de départ (bouton « Réinitialiser » pour la démo)
     reset() {
         Object.keys(ENTITIES).forEach(key => localStorage.removeItem(this.PREFIX + key));
-        localStorage.removeItem('interntrack_activity');
+        localStorage.removeItem('StageLink_activity');
         this.seed();
     }
 };
